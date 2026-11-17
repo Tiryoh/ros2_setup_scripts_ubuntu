@@ -1,0 +1,33 @@
+name: Test ROS 2 installer
+description: Run a ROS 2 installer script, then build and test the tutorial workspace
+inputs:
+  distro:
+    description: ROS 2 distro name (e.g. jazzy)
+    required: true
+  variant:
+    description: Installer variant (ros-base or desktop)
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Run the install script
+      shell: bash
+      env:
+        DISTRO: ${{ inputs.distro }}
+        VARIANT: ${{ inputs.variant }}
+      run: |
+        "./ros2-${DISTRO}-${VARIANT}-main.sh"
+    - name: Run the test script
+      shell: bash
+      env:
+        DISTRO: ${{ inputs.distro }}
+        VARIANT: ${{ inputs.variant }}
+      run: |
+        sed -e "s/^\(ROS_DISTRO=.*\)/#\1\nROS_DISTRO=${DISTRO}/g" -i tutorial.sh
+        # Kept from the original per-job steps: run rosdep again after sourcing
+        # ROS for ros-base. tutorial.sh has run rosdep itself since #61, so this
+        # step may now be redundant.
+        if [[ "$VARIANT" == "ros-base" ]]; then
+          sed -e 's/^\(source \/opt.*bash\)$/\1\nrosdep install -r -y -i --from-paths ./g' -i tutorial.sh
+        fi
+        bash <(head -n -2 ./tutorial.sh)
