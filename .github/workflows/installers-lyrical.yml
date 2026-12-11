@@ -1,0 +1,51 @@
+name: Lyrical installers test
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "ros2-lyrical-**.sh"
+      - "tutorial.sh"
+      - ".github/actions/test-installer/**"
+      - ".github/workflows/installers-lyrical.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "ros2-lyrical-**.sh"
+      - "tutorial.sh"
+      - ".github/actions/test-installer/**"
+      - ".github/workflows/installers-lyrical.yml"
+  schedule:
+    - cron: "0 1 * * 1"
+
+env:
+  # Ensure the system Python (/usr/bin/python3) is used instead of
+  # the runner-managed one under /usr/local, which may lack ROS 2
+  # Python dependencies such as catkin_pkg.
+  PATH: /usr/bin:/usr/sbin:/bin:/sbin:/usr/local/bin:/usr/local/sbin
+
+jobs:
+  test:
+    name: lyrical-${{ matrix.variant }}-main
+    runs-on: ubuntu-24.04
+    # Run on Ubuntu 26.04 (resolute) in a container
+    container: ubuntu:26.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      ROS_DISTRO: lyrical
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [ros-base, desktop]
+    steps:
+      - name: Install container prerequisites
+        shell: bash
+        run: |
+          apt-get update
+          apt-get install -y ca-certificates git sudo
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/test-installer
+        with:
+          distro: lyrical
+          variant: ${{ matrix.variant }}

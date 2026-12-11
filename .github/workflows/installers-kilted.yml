@@ -1,0 +1,41 @@
+name: Kilted installers test
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "ros2-kilted-**.sh"
+      - "tutorial.sh"
+      - ".github/actions/test-installer/**"
+      - ".github/workflows/installers-kilted.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "ros2-kilted-**.sh"
+      - "tutorial.sh"
+      - ".github/actions/test-installer/**"
+      - ".github/workflows/installers-kilted.yml"
+  schedule:
+    - cron: "0 1 * * 1"
+
+env:
+  # Ensure the system Python (/usr/bin/python3) is used instead of
+  # the runner-managed one under /usr/local, which may lack ROS 2
+  # Python dependencies such as catkin_pkg.
+  PATH: /usr/bin:/usr/sbin:/bin:/sbin:/usr/local/bin:/usr/local/sbin
+
+jobs:
+  test:
+    name: kilted-${{ matrix.variant }}-main
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [ros-base, desktop]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/test-installer
+        with:
+          distro: kilted
+          variant: ${{ matrix.variant }}

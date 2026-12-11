@@ -1,0 +1,42 @@
+name: OS check test
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "ros2-*.sh"
+      - ".test/**"
+      - ".gitmodules"
+      - ".github/workflows/os-check.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "ros2-*.sh"
+      - ".test/**"
+      - ".gitmodules"
+      - ".github/workflows/os-check.yml"
+  schedule:
+    - cron: "0 1 * * 1"
+
+jobs:
+  os-check:
+    name: os-check-on-ubuntu-${{ matrix.codename }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - codename: jammy
+            runner: ubuntu-22.04
+          - codename: noble
+            runner: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+      - name: Run bats test
+        env:
+          CODENAME: ${{ matrix.codename }}
+        run: |
+          ./.test/bats/bin/bats "./.test/test-os-check-${CODENAME}.bats"
