@@ -1,0 +1,65 @@
+name: Deploy Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "cloudflare-pages/**"
+      - ".github/workflows/deploy-cloudflare-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: cloudflare-pages-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy cloudflare-pages --project-name=get-ros --branch=main
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify deployed redirects
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          verify_response() {
+            local path="$1"
+            local expected="$2"
+            local actual=""
+
+            for _ in {1..5}; do
+              if actual=$(curl --silent --show-error --max-time 15 \
+                --output /dev/null \
+                --write-out '%{http_code}|%{redirect_url}' \
+                "https://get-ros.pages.dev${path}"); then
+                if [[ "$actual" == "$expected" ]]; then
+                  return 0
+                fi
+              fi
+              sleep 2
+            done
+
+            echo "::error::${path} returned '${actual}'; expected '${expected}'"
+            return 1
+          }
+
+          while read -r source destination status; do
+            verify_response "$source" "${status}|${destination}"
+          done < cloudflare-pages/_redirects
+
+          verify_response "/__cloudflare-pages-healthcheck-not-found__" "404|"

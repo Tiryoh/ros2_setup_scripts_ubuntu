@@ -16,6 +16,17 @@ After downloading this repository, just run the following command.
 ./run.sh
 ```
 
+### Download an installer
+
+The ROS 2 Jazzy desktop installer is also available from a short URL.
+Please review the contents of the script carefully before running it.
+
+```sh
+curl -fL https://get-ros.pages.dev/jazzy-desktop -o ros2-jazzy-desktop-main.sh
+less ros2-jazzy-desktop-main.sh
+bash ros2-jazzy-desktop-main.sh
+```
+
 ## Usage
 
 By default, `run.sh` will install `ros-jazzy-desktop`.   
