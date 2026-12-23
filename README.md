@@ -18,12 +18,25 @@ After downloading this repository, just run the following command.
 
 ### Download an installer
 
-The ROS 2 Jazzy desktop installer is also available from a short URL.
-Please review the contents of the script carefully before running it.
+Choose the desktop installer for your ROS 2 distribution.
+
+| ROS 2 | Desktop installer |
+| --- | --- |
+| Humble | https://get-ros.pages.dev/humble-desktop |
+| Jazzy | https://get-ros.pages.dev/jazzy-desktop |
+| Kilted | https://get-ros.pages.dev/kilted-desktop |
+| Lyrical | https://get-ros.pages.dev/lyrical-desktop |
+
+For example, download the Jazzy installer and review its contents carefully before running it.
 
 ```sh
 curl -fL https://get-ros.pages.dev/jazzy-desktop -o ros2-jazzy-desktop-main.sh
 less ros2-jazzy-desktop-main.sh
+```
+
+Once you have reviewed the script, run it with Bash.
+
+```sh
 bash ros2-jazzy-desktop-main.sh
 ```
 
