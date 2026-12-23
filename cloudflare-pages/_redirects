@@ -1,0 +1,5 @@
+/ https://github.com/Tiryoh/ros2_setup_scripts_ubuntu 301
+/humble-desktop https://raw.githubusercontent.com/Tiryoh/ros2_setup_scripts_ubuntu/refs/heads/main/ros2-humble-desktop-main.sh 301
+/jazzy-desktop https://raw.githubusercontent.com/Tiryoh/ros2_setup_scripts_ubuntu/refs/heads/main/ros2-jazzy-desktop-main.sh 301
+/kilted-desktop https://raw.githubusercontent.com/Tiryoh/ros2_setup_scripts_ubuntu/refs/heads/main/ros2-kilted-desktop-main.sh 301
+/lyrical-desktop https://raw.githubusercontent.com/Tiryoh/ros2_setup_scripts_ubuntu/refs/heads/main/ros2-lyrical-desktop-main.sh 301
